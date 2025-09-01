@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <div class="back-link-container">
+            <a href="./product_gallery.html" class="back-link">
+                &#8592; Back to All Products
+            </a>
+        </div>
+
+        <p id="loading-message">Loading product...</p>
+
+        <div id="product-card" class="product-card-detail hidden">
+            <div class="detail-image-wrapper">
+                <img id="product-image" src="" alt="Product Image">
+            </div>
+            <div class="detail-content-wrapper">
+                <div id="product-category" class="detail-category"></div>
+                <h1 id="product-title" class="detail-title"></h1>
+                <p id="product-description" class="detail-description"></p>
+                <div class="detail-price-container">
+                    <span id="product-price" class="detail-price"></span>
+                </div>
+                <div class="detail-actions">
+                    <button class="btn btn-primary">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="error-message" class="error-message hidden" role="alert">
+            <strong>Oops!</strong>
+            <span>Could not find the product you're looking for.</span>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const loadingMessage = document.getElementById('loading-message');
+            const productCard = document.getElementById('product-card');
+            const errorMessage = document.getElementById('error-message');
+            
+            const productImage = document.getElementById('product-image');
+            const productCategory = document.getElementById('product-category');
+            const productTitle = document.getElementById('product-title');
+            const productDescription = document.getElementById('product-description');
+            const productPrice = document.getElementById('product-price');
+            
+            const params = new URLSearchParams(window.location.search);
+            const productId = params.get('id');
+
+            if (!productId) {
+                loadingMessage.classList.add('hidden');
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            const apiUrl = `https://fakestoreapi.com/products/${productId}`;
+
+            fetch(apiUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(product => {
+                    document.title = product.title;
+                    productImage.src = product.image;
+                    productImage.alt = product.title;
+                    productCategory.textContent = product.category;
+                    productTitle.textContent = product.title;
+                    productDescription.textContent = product.description;
+                    productPrice.textContent = `$${product.price.toFixed(2)}`;
+
+                    loadingMessage.classList.add('hidden');
+                    productCard.classList.remove('hidden');
+                })
+                .catch(error => {
+                    console.error("Fetch operation failed:", error);
+                    loadingMessage.classList.add('hidden');
+                    errorMessage.classList.remove('hidden');
+                });
+        });
+    </script>
+</body>
+</html>
+

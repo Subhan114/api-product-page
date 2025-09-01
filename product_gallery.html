@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Gallery</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1>Our Products</h1>
+            <p>Discover our collection of hand-picked items.</p>
+        </header>
+
+        <p id="loading-message">Loading products...</p>
+
+        <div id="product-grid" class="product-grid">
+        </div>
+        
+        <div id="error-message" class="error-message hidden">
+            <strong>Oops!</strong>
+            <span>Something went wrong while fetching products. Please try again later.</span>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const loadingMessage = document.getElementById('loading-message');
+            const productGrid = document.getElementById('product-grid');
+            const errorMessage = document.getElementById('error-message');
+
+            const apiUrl = 'https://fakestoreapi.com/products';
+
+            fetch(apiUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(products => {
+                    products.forEach(product => {
+                        const card = `
+                            <div class="product-card-gallery">
+                                <a href="./product_detail.html?id=${product.id}">
+                                    <div class="card-image-container">
+                                       <img src="${product.image}" alt="${product.title}" class="card-image">
+                                    </div>
+                                </a>
+                                <div class="card-content">
+                                    <p class="card-category">${product.category}</p>
+                                    <h3 class="card-title">
+                                        <a href="./product_detail.html?id=${product.id}">
+                                            ${product.title.substring(0, 40)}${product.title.length > 40 ? '...' : ''}
+                                        </a>
+                                    </h3>
+                                    <div class="card-footer">
+                                        <span class="card-price">$${product.price.toFixed(2)}</span>
+                                        <button class="btn">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        productGrid.innerHTML += card;
+                    });
+                    
+                    loadingMessage.classList.add('hidden');
+
+                })
+                .catch(error => {
+                    console.error("Fetch operation failed:", error);
+                    loadingMessage.classList.add('hidden');
+                    errorMessage.classList.remove('hidden');
+                });
+        });
+    </script>
+
+</body>
+</html>
+
